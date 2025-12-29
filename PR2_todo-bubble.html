@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ToDo List - Bubble.io аналог</title>
+    <style>
+        body { font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto; max-width: 800px; margin: 0 auto; padding: 20px; }
+        .header { display: flex; gap: 10px; margin-bottom: 30px; align-items: center; }
+        .input { padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 16px; }
+        .btn { padding: 12px 24px; border: none; border-radius: 8px; cursor: pointer; font-weight: 500; }
+        .btn-primary { background: #6366f1; color: white; }
+        .btn-success { background: #10b981; color: white; }
+        .btn-danger { background: #ef4444; color: white; }
+        .task { background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .task-header { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
+        .task-desc { color: #6b7280; margin-bottom: 16px; }
+        .task-actions { display: flex; gap: 10px; }
+        .repeating-group { min-height: 200px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>ToDo List</h1>
+        <input class="input" type="text" id="apiKey" placeholder="Введите API Key" value="user1">
+        <button class="btn btn-primary" onclick="login()">Войти</button>
+    </div>
+
+    <div class="repeating-group" id="tasksList">
+        <!-- Динамически заполняется JS -->
+        <div class="task" style="opacity: 0.5;">
+            <div class="task-header">Начните с создания задачи</div>
+            <div class="task-desc">Задачи появятся здесь после авторизации</div>
+        </div>
+    </div>
+
+    <div style="margin-top: 30px;">
+        <input class="input" type="text" id="taskTitle" placeholder="Название задачи">
+        <input class="input" type="text" id="taskDesc" placeholder="Описание" style="margin-left: 10px;">
+        <button class="btn btn-success" onclick="addTask()">Добавить задачу</button>
+    </div>
+
+    <script>
+        let tasks = [
+            {id: 1, title: "Купить молоко", description: "2л", done: false},
+            {id: 3, title: "Убраться", description: "В комнате", done: true}
+        ];
+
+        function renderTasks() {
+            const container = document.getElementById('tasksList');
+            container.innerHTML = tasks.map(task => `
+                <div class="task">
+                    <div class="task-header">${task.title}</div>
+                    <div class="task-desc">${task.description}</div>
+                    <div class="task-actions">
+                        <label><input type="checkbox" ${task.done ? 'checked' : ''} onchange="toggleTask(${task.id})"> Выполнено</label>
+                        <button class="btn btn-danger" onclick="deleteTask(${task.id})">Удалить</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addTask() {
+            const title = document.getElementById('taskTitle').value;
+            const desc = document.getElementById('taskDesc').value;
+            if (title) {
+                tasks.push({id: tasks.length + 1, title, description: desc, done: false});
+                document.getElementById('taskTitle').value = '';
+                document.getElementById('taskDesc').value = '';
+                renderTasks();
+            }
+        }
+
+        function toggleTask(id) {
+            const task = tasks.find(t => t.id === id);
+            task.done = !task.done;
+            renderTasks();
+        }
+
+        function deleteTask(id) {
+            tasks = tasks.filter(t => t.id !== id);
+            renderTasks();
+        }
+
+        function login() {
+            alert('Авторизация успешна! API Key: ' + document.getElementById('apiKey').value);
+            renderTasks();
+        }
+
+        renderTasks();
+    </script>
+</body>
+</html>

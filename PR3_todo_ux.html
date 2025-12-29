@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ToDo List UX - ПР3</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; 
+            max-width: 800px; margin: 0 auto; padding: 20px; background: #f8fafc; 
+            min-height: 100vh;
+        }
+        .header { 
+            display: flex; justify-content: space-between; align-items: center; 
+            margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid #e2e8f0;
+        }
+        .logo { font-size: 28px; font-weight: 700; color: #1e293b; }
+        .user-info { display: flex; align-items: center; gap: 10px; }
+        .api-key { background: #f1f5f9; padding: 6px 12px; border-radius: 20px; font-size: 14px; }
+        .logout { background: none; border: none; color: #64748b; cursor: pointer; }
+        .task-list { display: flex; flex-direction: column; gap: 16px; }
+        .task { 
+            background: white; border-radius: 16px; padding: 24px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            border-left: 4px solid #10b981;
+        }
+        .task.done { border-left-color: #64748b; opacity: 0.7; }
+        .task-title { font-size: 20px; font-weight: 600; margin-bottom: 4px; color: #1e293b; }
+        .task-meta { color: #64748b; font-size: 14px; margin-bottom: 16px; }
+        .task-actions { display: flex; gap: 12px; }
+        .btn { 
+            padding: 10px 20px; border: none; border-radius: 10px; cursor: pointer; 
+            font-weight: 500; transition: all 0.2s;
+        }
+        .btn-success { background: #10b981; color: white; }
+        .btn-danger { background: #ef4444; color: white; }
+        .btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        .add-task { 
+            position: sticky; bottom: 20px; background: white; padding: 20px; 
+            border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); 
+            display: flex; gap: 12px; align-items: end;
+        }
+        @media (max-width: 768px) {
+            .header { flex-direction: column; gap: 15px; text-align: center; }
+            .add-task { flex-direction: column; align-items: stretch; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">📝 ToDo</div>
+        <div class="user-info">
+            <span class="api-key">user1</span>
+            <button class="logout">🔒</button>
+        </div>
+    </div>
+
+    <div class="task-list" id="taskList">
+        <!-- Динамически заполняется -->
+    </div>
+
+    <div class="add-task">
+        <input type="text" id="title" placeholder="Новая задача..." style="flex: 1; padding: 16px; border: 2px solid #e2e8f0; border-radius: 12px; font-size: 16px;">
+        <input type="text" id="desc" placeholder="Описание...">
+        <button class="btn btn-success" onclick="addTask()">➕</button>
+    </div>
+
+    <script>
+        let tasks = [
+            {id: 1, title: "Купить молоко", desc: "2л", done: false, date: "29.12"},
+            {id: 2, title: "Убраться", desc: "В комнате", done: true, date: "29.12"}
+        ];
+        renderTasks();
+
+        function renderTasks() {
+            document.getElementById('taskList').innerHTML = tasks.map(task => `
+                <div class="task ${task.done ? 'done' : ''}">
+                    <div class="task-title">${task.title}</div>
+                    <div class="task-meta">${task.desc} • ${task.date} • 
+                        <span style="color: ${task.done ? '#10b981' : '#ef4444'}">
+                            ${task.done ? '☑️ Выполнено' : '⚪ Активно'}
+                        </span>
+                    </div>
+                    <div class="task-actions">
+                        <button class="btn ${task.done ? 'btn-danger' : 'btn-success'}" onclick="toggleTask(${task.id})">
+                            ${task.done ? '↩️ Вернуть' : '✅ Выполнено'}
+                        </button>
+                        <button class="btn btn-danger" onclick="deleteTask(${task.id})">🗑️ Удалить</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addTask() {
+            const title = document.getElementById('title').value.trim();
+            const desc = document.getElementById('desc').value.trim();
+            if (title) {
+                tasks.unshift({id: Date.now(), title, desc, done: false, date: "29.12"});
+                document.getElementById('title').value = '';
+                document.getElementById('desc').value = '';
+                renderTasks();
+            }
+        }
+
+        function toggleTask(id) {
+            const task = tasks.find(t => t.id === id);
+            task.done = !task.done;
+            renderTasks();
+        }
+
+        function deleteTask(id) {
+            tasks = tasks.filter(t => t.id !== id);
+            renderTasks();
+        }
+    </script>
+</body>
+</html>
